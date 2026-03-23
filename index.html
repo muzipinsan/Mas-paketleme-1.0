@@ -1,0 +1,1018 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Paketleme Makina Ayar Sistemi</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Share+Tech+Mono&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0b1a2e;
+  --blue-dark: #0d2347;
+  --blue-mid: #0e3a7a;
+  --blue-bright: #1565c0;
+  --blue-header: #1976d2;
+  --accent-yellow: #ffd600;
+  --accent-red: #e53935;
+  --accent-green: #43a047;
+  --accent-cyan: #00bcd4;
+  --text: #ffffff;
+  --text-dim: #b0c4de;
+  --text-muted: #607d9b;
+  --border: #1e4080;
+  --row-bg: #0d2247;
+  --row-alt: #0a1e3d;
+  --val-bg: #0b1d3a;
+  --val-border: #2a5298;
+  --error: #ff5252;
+  --error-bg: rgba(255,82,82,0.12);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+body {
+  font-family: 'Barlow', sans-serif;
+  background: var(--bg); color: var(--text);
+  min-height: 100vh; overflow-x: hidden; user-select: none;
+}
+
+/* HEADER */
+.app-header {
+  background: var(--blue-bright); border-bottom: 2px solid var(--accent-cyan);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 10px; height: 52px; position: sticky; top: 0; z-index: 100;
+}
+.app-title { font-family: 'Rajdhani', sans-serif; font-size: 18px; font-weight: 700; letter-spacing: 2px; color: #fff; }
+.header-nav { display: flex; gap: 6px; }
+.nav-btn {
+  background: var(--blue-dark); border: 1px solid var(--border);
+  border-radius: 4px; color: var(--text-dim);
+  font-family: 'Rajdhani', sans-serif; font-size: 12px; font-weight: 600;
+  letter-spacing: 1px; padding: 5px 10px; cursor: pointer; text-transform: uppercase;
+}
+.nav-btn.active { background: var(--blue-header); color: #fff; border-color: var(--accent-cyan); }
+
+/* MACHINE TABS */
+.machine-nav { display: flex; background: var(--blue-dark); border-bottom: 2px solid var(--border); }
+.machine-tab {
+  flex: 1; padding: 9px 2px;
+  font-family: 'Rajdhani', sans-serif; font-size: 12px; font-weight: 700;
+  letter-spacing: 0.5px; color: var(--text-muted); text-transform: uppercase;
+  background: none; border: none; border-right: 1px solid var(--border);
+  border-bottom: 3px solid transparent; cursor: pointer; transition: all 0.15s; text-align: center;
+}
+.machine-tab:last-child { border-right: none; }
+.machine-tab.active { color: var(--accent-yellow); border-bottom-color: var(--accent-yellow); background: rgba(255,214,0,0.05); }
+
+/* PAGES */
+.page { display: none; }
+.page.active { display: block; animation: fadeIn 0.2s ease; }
+.machine-page { display: none; }
+@keyframes fadeIn { from{opacity:0} to{opacity:1} }
+
+/* PAGE HEADER */
+.page-header {
+  background: var(--blue-header); padding: 10px 14px;
+  display: flex; align-items: center; justify-content: space-between;
+  border-bottom: 2px solid var(--accent-cyan);
+}
+.page-header-title { font-family: 'Rajdhani', sans-serif; font-size: 22px; font-weight: 700; letter-spacing: 3px; color: #fff; }
+.menu-btn {
+  background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.3);
+  border-radius: 6px; color: #fff; font-family: 'Rajdhani', sans-serif;
+  font-size: 13px; font-weight: 700; letter-spacing: 1px; padding: 6px 14px; cursor: pointer;
+}
+
+/* PARAM ROWS */
+.param-table { width: 100%; }
+.param-row {
+  display: flex; align-items: center;
+  background: var(--row-bg); border-bottom: 1px solid var(--border); min-height: 52px;
+}
+.param-row:nth-child(even) { background: var(--row-alt); }
+.param-row.has-error { background: var(--error-bg); border-left: 3px solid var(--error); }
+.param-label {
+  flex: 1; font-family: 'Rajdhani', sans-serif; font-size: 14px; font-weight: 600;
+  color: #fff; padding: 10px 12px; text-transform: uppercase; line-height: 1.3;
+}
+.param-label .err-msg {
+  display: none; font-size: 10px; color: var(--error); font-weight: 600;
+  letter-spacing: 0.5px; margin-top: 2px; text-transform: none;
+}
+.param-row.has-error .param-label .err-msg { display: block; }
+.param-value-wrap { display: flex; align-items: center; padding-right: 10px; }
+.param-value {
+  background: var(--val-bg); border: 1px solid var(--val-border);
+  border-radius: 4px; font-family: 'Share Tech Mono', monospace;
+  font-size: 18px; color: var(--accent-yellow); padding: 6px 8px;
+  text-align: right; outline: none; -webkit-appearance: none; width: 92px;
+}
+.param-value:focus { border-color: var(--accent-cyan); color: #fff; }
+.param-row.has-error .param-value { border-color: var(--error); color: var(--error); }
+.param-unit {
+  font-family: 'Rajdhani', sans-serif; font-size: 12px; font-weight: 600;
+  color: var(--text-dim); padding-left: 5px; min-width: 36px; text-transform: lowercase;
+}
+
+/* SICAKLIK */
+.heat-section-label {
+  background: var(--blue-mid); border-bottom: 1px solid var(--accent-cyan);
+  border-top: 2px solid var(--border); padding: 8px 14px;
+  font-family: 'Rajdhani', sans-serif; font-size: 12px; font-weight: 700;
+  letter-spacing: 2px; color: var(--accent-cyan); text-transform: uppercase;
+}
+.heat-grid-3 {
+  display: grid; grid-template-columns: 1fr 1fr 1fr;
+  gap: 8px; padding: 12px; background: var(--blue-dark); border-bottom: 1px solid var(--border);
+}
+.heat-card {
+  background: var(--row-bg); border: 1px solid var(--border);
+  border-radius: 8px; padding: 10px 6px 8px;
+  display: flex; flex-direction: column; align-items: center;
+  position: relative; overflow: hidden;
+}
+.heat-card::before { content:''; position:absolute; top:0; left:0; right:0; height:3px; }
+.heat-card.dikey::before { background: linear-gradient(90deg,#e53935,#ff5722); }
+.heat-card.on::before { background: linear-gradient(90deg,#fb8c00,#ffd600); }
+.heat-card.arka::before { background: linear-gradient(90deg,#f57f17,#ff9800); }
+.heat-label {
+  font-family: 'Rajdhani', sans-serif; font-size: 10px; font-weight: 700;
+  letter-spacing: 1px; color: var(--text-dim); text-align: center;
+  margin-bottom: 8px; text-transform: uppercase; line-height: 1.3;
+}
+.heat-val {
+  background: #0a1528; border: 1px solid #2a4070; border-radius: 6px;
+  font-family: 'Share Tech Mono', monospace; font-size: 26px;
+  color: var(--accent-yellow); padding: 5px 4px; text-align: center;
+  width: 100%; outline: none; -webkit-appearance: none;
+}
+.heat-val:focus { border-color: var(--accent-cyan); }
+.heat-unit { font-size: 10px; color: var(--text-muted); margin-top: 4px; font-family: 'Rajdhani', sans-serif; font-weight: 600; }
+.heat-val-disp { font-family: 'Share Tech Mono', monospace; font-size: 28px; color: var(--accent-yellow); text-align: center; padding: 4px 0; }
+
+/* TOGGLE */
+.toggle-wrap { position: relative; flex-shrink: 0; }
+.toggle-inp { display: none; }
+.toggle-lbl {
+  display: block; width: 50px; height: 26px; background: #1a3060;
+  border: 1px solid var(--border); border-radius: 13px; cursor: pointer;
+  position: relative; transition: background 0.2s;
+}
+.toggle-lbl::after {
+  content: ''; position: absolute; top: 3px; left: 3px;
+  width: 18px; height: 18px; background: var(--text-muted);
+  border-radius: 50%; transition: all 0.2s;
+}
+.toggle-inp:checked + .toggle-lbl { background: rgba(0,188,212,0.3); border-color: var(--accent-cyan); }
+.toggle-inp:checked + .toggle-lbl::after { left: 27px; background: var(--accent-cyan); }
+
+/* CHECKBOX (✓ / ✗) */
+.check-btn {
+  width: 42px; height: 42px; border-radius: 8px;
+  font-size: 20px; font-weight: 700; border: 2px solid var(--border);
+  background: var(--val-bg); cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.15s; flex-shrink: 0;
+}
+.check-btn.checked {
+  background: rgba(67,160,71,0.2); border-color: var(--accent-green); color: #66bb6a;
+}
+.check-btn:not(.checked) {
+  background: rgba(229,57,53,0.15); border-color: #c62828; color: #ef5350;
+}
+
+/* OPSİYON BUTTON CARDS */
+.opsiyon-grid { padding: 12px; background: var(--blue-dark); display: flex; flex-direction: column; gap: 8px; }
+.opsiyon-card {
+  background: var(--row-bg); border: 1px solid var(--border); border-radius: 10px;
+  padding: 14px 16px; display: flex; align-items: center; justify-content: space-between;
+  cursor: pointer; transition: all 0.15s; position: relative; overflow: hidden;
+}
+.opsiyon-card::before { content:''; position:absolute; left:0; top:0; bottom:0; width:3px; background: var(--border); transition: background 0.2s; }
+.opsiyon-card.active-op::before { background: var(--accent-cyan); }
+.opsiyon-card:active { background: rgba(21,101,192,0.2); }
+.opsiyon-card-left { display: flex; align-items: center; gap: 12px; }
+.opsiyon-icon { font-size: 22px; }
+.opsiyon-name { font-family: 'Rajdhani', sans-serif; font-size: 16px; font-weight: 700; color: #fff; text-transform: uppercase; letter-spacing: 1px; }
+.opsiyon-status { font-size: 11px; margin-top: 2px; font-family: 'Share Tech Mono', monospace; }
+.opsiyon-status.on { color: var(--accent-cyan); }
+.opsiyon-status.off { color: var(--text-muted); }
+.opsiyon-arrow { font-size: 18px; color: var(--text-muted); }
+
+/* SUB-MODAL (küçük popup) */
+.sub-modal-bg {
+  display: none; position: fixed; inset: 0;
+  background: rgba(0,0,0,0.8); backdrop-filter: blur(6px);
+  z-index: 300; align-items: flex-end; justify-content: center;
+}
+.sub-modal-bg.open { display: flex; }
+.sub-modal {
+  background: var(--blue-dark); border: 1px solid var(--border);
+  border-radius: 18px 18px 0 0; padding: 0 0 30px;
+  width: 100%; max-width: 520px; animation: slideUp 0.25s ease;
+  max-height: 90vh; overflow-y: auto;
+}
+@keyframes slideUp { from{transform:translateY(100%)} to{transform:none} }
+.sub-modal-header {
+  background: var(--blue-header); padding: 14px 16px;
+  border-radius: 18px 18px 0 0; border-bottom: 2px solid var(--accent-cyan);
+  display: flex; align-items: center; justify-content: space-between;
+  position: sticky; top: 0; z-index: 1;
+}
+.sub-modal-title { font-family: 'Rajdhani', sans-serif; font-size: 18px; font-weight: 700; letter-spacing: 2px; color: #fff; text-transform: uppercase; }
+.sub-modal-close {
+  background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.3);
+  border-radius: 6px; color: #fff; font-family: 'Rajdhani', sans-serif;
+  font-size: 13px; font-weight: 700; padding: 5px 12px; cursor: pointer;
+}
+.sub-param-row {
+  display: flex; align-items: center;
+  background: var(--row-bg); border-bottom: 1px solid var(--border); min-height: 54px;
+}
+.sub-param-row:nth-child(even) { background: var(--row-alt); }
+.sub-param-label {
+  flex: 1; font-family: 'Rajdhani', sans-serif; font-size: 14px; font-weight: 600;
+  color: #fff; padding: 12px 14px; text-transform: uppercase; line-height: 1.3;
+}
+.sub-param-right { padding-right: 14px; display: flex; align-items: center; gap: 8px; }
+
+/* PRODUCT LIST */
+.prod-list-wrap { padding: 10px; }
+.prod-item {
+  background: var(--row-bg); border: 1px solid var(--border);
+  border-radius: 8px; padding: 13px 14px; margin-bottom: 8px;
+  display: flex; align-items: center; justify-content: space-between;
+  cursor: pointer; transition: all 0.15s; animation: slideIn 0.25s ease;
+}
+@keyframes slideIn { from{opacity:0;transform:translateX(-8px)} to{opacity:1;transform:none} }
+.prod-item:active { background: rgba(21,101,192,0.25); }
+.prod-item.active-prof { border-color: var(--accent-green); background: rgba(67,160,71,0.08); }
+.prod-name { font-family: 'Rajdhani', sans-serif; font-size: 18px; font-weight: 700; color: #fff; }
+.prod-meta { font-size: 11px; color: var(--text-muted); margin-top: 2px; font-family: 'Share Tech Mono', monospace; }
+.prod-actions { display: flex; gap: 6px; flex-shrink: 0; }
+
+/* BUTTONS */
+.btn {
+  font-family: 'Rajdhani', sans-serif; font-size: 14px; font-weight: 700;
+  letter-spacing: 1.5px; text-transform: uppercase; border: none;
+  border-radius: 6px; padding: 10px 14px; cursor: pointer; transition: all 0.15s;
+}
+.btn:active { transform: scale(0.95); }
+.btn-blue { background: var(--blue-header); color: #fff; border: 1px solid var(--accent-cyan); }
+.btn-red { background: rgba(229,57,53,0.2); color: #ef5350; border: 1px solid #c62828; }
+.btn-green { background: rgba(67,160,71,0.2); color: #66bb6a; border: 1px solid #2e7d32; }
+.btn-yellow { background: rgba(255,214,0,0.15); color: var(--accent-yellow); border: 1px solid #f9a825; }
+.btn-ghost { background: transparent; color: var(--text-dim); border: 1px solid var(--border); }
+.btn-full { width: 100%; display: block; text-align: center; padding: 13px; font-size: 15px; margin-bottom: 8px; }
+.btn-sm { padding: 7px 11px; font-size: 12px; }
+
+/* ACTIVE PROFILE DISPLAY */
+.active-group { background: var(--blue-dark); border-top: 2px solid var(--border); }
+.active-group-title {
+  background: var(--blue-mid); padding: 7px 12px;
+  font-family: 'Rajdhani', sans-serif; font-size: 12px; font-weight: 700;
+  letter-spacing: 2px; color: var(--accent-cyan); text-transform: uppercase;
+}
+.active-row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 9px 14px; border-bottom: 1px solid var(--border);
+}
+.active-row:last-child { border: none; }
+.a-label { font-size: 13px; color: var(--text-dim); font-weight: 500; }
+.a-val { font-family: 'Share Tech Mono', monospace; font-size: 16px; color: var(--accent-yellow); }
+.a-val.on { color: var(--accent-cyan); }
+.a-val.off { color: var(--text-muted); }
+.a-unit { font-size: 11px; color: var(--text-muted); margin-left: 4px; }
+
+/* MAIN MODAL */
+.modal-bg {
+  display: none; position: fixed; inset: 0;
+  background: rgba(0,0,0,0.75); backdrop-filter: blur(4px);
+  z-index: 200; align-items: flex-end; justify-content: center;
+}
+.modal-bg.open { display: flex; }
+.modal {
+  background: var(--blue-dark); border: 1px solid var(--border);
+  border-radius: 16px 16px 0 0; padding: 16px 14px 28px;
+  width: 100%; max-width: 520px; animation: slideUp 0.25s ease;
+}
+.modal-handle { width: 36px; height: 3px; background: var(--border); border-radius: 2px; margin: 0 auto 14px; }
+.modal-title { font-family: 'Rajdhani', sans-serif; font-size: 20px; font-weight: 700; letter-spacing: 2px; color: var(--accent-yellow); margin-bottom: 14px; text-transform: uppercase; }
+.field { margin-bottom: 12px; }
+.field label { display: block; font-size: 11px; font-weight: 600; letter-spacing: 1.5px; color: var(--text-muted); text-transform: uppercase; margin-bottom: 5px; }
+.field input { width: 100%; background: var(--val-bg); border: 1px solid var(--val-border); border-radius: 6px; color: #fff; font-family: 'Barlow', sans-serif; font-size: 16px; padding: 10px 12px; outline: none; -webkit-appearance: none; }
+.field input:focus { border-color: var(--accent-cyan); }
+
+/* TOAST */
+#toast {
+  position: fixed; bottom: 20px; left: 50%;
+  transform: translateX(-50%) translateY(16px);
+  border-radius: 50px; padding: 9px 20px;
+  font-size: 13px; font-weight: 600;
+  z-index: 999; opacity: 0; pointer-events: none;
+  transition: all 0.25s; white-space: nowrap;
+  background: var(--blue-mid); border: 1px solid var(--accent-cyan); color: var(--accent-cyan);
+}
+#toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+#toast.error { background: rgba(255,82,82,0.2); border-color: var(--error); color: var(--error); }
+
+/* EMPTY */
+.empty { text-align: center; padding: 40px 20px; color: var(--text-muted); }
+.empty .ei { font-size: 44px; margin-bottom: 10px; }
+.empty .et { font-family: 'Rajdhani', sans-serif; font-size: 18px; font-weight: 700; color: var(--text-dim); }
+.empty .es { font-size: 13px; margin-top: 6px; }
+</style>
+</head>
+<body>
+
+<!-- APP HEADER -->
+<div class="app-header">
+  <div class="app-title">📦 DİKEY PAKETLEME</div>
+  <div class="header-nav">
+    <button class="nav-btn active" onclick="switchMainTab('products', this)">ÜRÜNLER</button>
+    <button class="nav-btn" onclick="switchMainTab('aktif', this)">AKTİF</button>
+  </div>
+</div>
+
+<!-- ===== ÜRÜNLER ===== -->
+<div id="maintab-products" class="page active">
+  <div style="padding:10px 10px 4px;display:flex;gap:8px;align-items:center;justify-content:space-between;">
+    <span style="font-family:'Rajdhani',sans-serif;font-size:12px;letter-spacing:2px;color:var(--text-muted);text-transform:uppercase;">Kayıtlı Profiller</span>
+    <button class="btn btn-blue btn-sm" onclick="openNewProduct()">+ YENİ ÜRÜN</button>
+  </div>
+  <div class="prod-list-wrap" id="product-list"></div>
+</div>
+
+<!-- ===== AKTİF PROFİL ===== -->
+<div id="maintab-aktif" class="page">
+  <div id="aktif-empty" class="empty">
+    <div class="ei">📊</div>
+    <div class="et">Aktif Profil Yok</div>
+    <div class="es">Ürünler listesinden bir profil yükleyin</div>
+  </div>
+  <div id="aktif-content" style="display:none">
+    <div class="page-header">
+      <div>
+        <div class="page-header-title" id="aktif-name-display">—</div>
+        <div style="font-size:11px;color:rgba(255,255,255,0.6);font-family:'Share Tech Mono',monospace;" id="aktif-date-display"></div>
+      </div>
+      <span style="background:rgba(67,160,71,0.3);border:1px solid #43a047;border-radius:4px;padding:4px 10px;font-family:'Rajdhani',sans-serif;font-size:12px;font-weight:700;color:#66bb6a;letter-spacing:1px;">AKTİF</span>
+    </div>
+    <div class="heat-section-label">🌡️ SICAKLIKLAR</div>
+    <div class="heat-grid-3">
+      <div class="heat-card dikey"><div class="heat-label">DİKEY ÇENE ISISI</div><div class="heat-val-disp" id="av-dikey-heat">0</div><div class="heat-unit">°C</div></div>
+      <div class="heat-card on"><div class="heat-label">YATAY ÇENE ÖN ISISI</div><div class="heat-val-disp" id="av-on-heat">0</div><div class="heat-unit">°C</div></div>
+      <div class="heat-card arka"><div class="heat-label">YATAY ÇENE ARKA ISISI</div><div class="heat-val-disp" id="av-arka-heat">0</div><div class="heat-unit">°C</div></div>
+    </div>
+    <div class="active-group">
+      <div class="active-group-title">⚙️ AYARLAR</div>
+      <div class="active-row"><span class="a-label">Dikey Yapıştırma Zamanı</span><span><span class="a-val" id="av-dikey-zaman">0.000</span><span class="a-unit">sec.</span></span></div>
+      <div class="active-row"><span class="a-label">Yatay Yapıştırma Zamanı</span><span><span class="a-val" id="av-yatay-zaman">0.000</span><span class="a-unit">sec.</span></span></div>
+      <div class="active-row"><span class="a-label">Film Çekme Gecikme Süresi</span><span><span class="a-val" id="av-film-gecikme">0.000</span><span class="a-unit">sec.</span></span></div>
+      <div class="active-row"><span class="a-label">Bıçak Süresi</span><span><span class="a-val" id="av-bicak">0.010</span><span class="a-unit">sec.</span></span></div>
+      <div class="active-row"><span class="a-label">Ürün Düşme Süresi</span><span><span class="a-val" id="av-urun-dusme">0.000</span><span class="a-unit">sec.</span></span></div>
+      <div class="active-row"><span class="a-label">Film Çekme Hızı</span><span><span class="a-val" id="av-film-hiz">0</span><span class="a-unit">rpm</span></span></div>
+      <div class="active-row"><span class="a-label">Çene Açıklık Mesafesi</span><span><span class="a-val" id="av-cene-aciklik">-4000</span><span class="a-unit">pulse</span></span></div>
+    </div>
+    <div class="active-group">
+      <div class="active-group-title">📐 UZUNLUK</div>
+      <div class="active-row"><span class="a-label">Paket Uzunluğu</span><span><span class="a-val" id="av-paket-uzunluk">0.0</span><span class="a-unit">cm.</span></span></div>
+      <div class="active-row"><span class="a-label">İşaret Fotoseli (Göz)</span><span class="a-val" id="av-isaret-fotoseli">KAPALI</span></span></div>
+      <div class="active-row"><span class="a-label">İşaret Fotoseli (Göz) Konumu</span><span><span class="a-val" id="av-goz-konum">0.0</span><span class="a-unit">cm.</span></span></div>
+    </div>
+    <div class="active-group">
+      <div class="active-group-title">🔧 OPSİYONLAR</div>
+      <div class="active-row"><span class="a-label">Pile Yapma</span><span class="a-val" id="av-pile-durum">KAPALI</span></div>
+      <div class="active-row"><span class="a-label">Pile Gecikme</span><span><span class="a-val" id="av-pile-gecikme">0.000</span><span class="a-unit">sec.</span></span></div>
+      <div class="active-row"><span class="a-label">Pile Süresi</span><span><span class="a-val" id="av-pile-sure">0.000</span><span class="a-unit">sec.</span></span></div>
+      <div class="active-row"><span class="a-label">Yazıcı</span><span class="a-val" id="av-yazici-durum">KAPALI</span></div>
+      <div class="active-row"><span class="a-label">Yazıcı Gecikmesi</span><span><span class="a-val" id="av-yazici-gecikme">0.000</span><span class="a-unit">sec.</span></span></div>
+      <div class="active-row"><span class="a-label">1. Çekmede Yazma</span><span class="a-val" id="av-cekme1">—</span></div>
+      <div class="active-row"><span class="a-label">2. Çekmede Yazma</span><span class="a-val" id="av-cekme2">—</span></div>
+      <div class="active-row"><span class="a-label">3. Çekmede Yazma</span><span class="a-val" id="av-cekme3">—</span></div>
+    </div>
+    <div style="padding:10px;text-align:center;font-size:11px;color:var(--text-muted);font-family:'Share Tech Mono',monospace;">
+      Son güncelleme: <span id="av-last-update">—</span>
+    </div>
+  </div>
+</div>
+
+<!-- ===== EDIT PAGE ===== -->
+<div id="maintab-edit" class="page">
+  <div class="page-header">
+    <div class="page-header-title" id="edit-title">PROFİL DÜZENLE</div>
+    <button class="menu-btn" onclick="closeEdit()">← GERİ</button>
+  </div>
+  <div class="machine-nav">
+    <button class="machine-tab active" onclick="showMachineTab('sicakliklar', this)">SICAKLIK</button>
+    <button class="machine-tab" onclick="showMachineTab('ayarlar', this)">AYARLAR</button>
+    <button class="machine-tab" onclick="showMachineTab('uzunluk', this)">UZUNLUK</button>
+    <button class="machine-tab" onclick="showMachineTab('opsiyonlar', this)">OPSİYON</button>
+  </div>
+
+  <!-- SICAKLIKLAR -->
+  <div class="machine-page" id="mtab-sicakliklar" style="display:block;">
+    <div class="heat-section-label">DİKEY ÇENE</div>
+    <div style="padding:12px;background:var(--blue-dark);border-bottom:1px solid var(--border);">
+      <div class="heat-card dikey" style="flex-direction:row;justify-content:space-between;align-items:center;padding:14px 16px;border-radius:8px;">
+        <div class="heat-label" style="margin:0;text-align:left;font-size:13px;">DİKEY ÇENE ISISI</div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <input type="number" class="heat-val" id="e-dikey-heat" style="width:90px;" value="0" min="0">
+          <span class="heat-unit" style="font-size:13px;">°C</span>
+        </div>
+      </div>
+    </div>
+    <div class="heat-section-label">YATAY ÇENE</div>
+    <div class="heat-grid-3" style="grid-template-columns:1fr 1fr;">
+      <div class="heat-card on">
+        <div class="heat-label">YATAY ÇENE ÖN ISISI</div>
+        <input type="number" class="heat-val" id="e-on-heat" value="0" min="0">
+        <div class="heat-unit">°C</div>
+      </div>
+      <div class="heat-card arka">
+        <div class="heat-label">YATAY ÇENE ARKA ISISI</div>
+        <input type="number" class="heat-val" id="e-arka-heat" value="0" min="0">
+        <div class="heat-unit">°C</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- AYARLAR -->
+  <div class="machine-page" id="mtab-ayarlar">
+    <div class="param-table">
+      <div class="param-row" id="row-dikey-zaman">
+        <div class="param-label">Dikey Yapıştırma Zamanı<div class="err-msg">⚠ Değer 0'dan büyük olmalı!</div></div>
+        <div class="param-value-wrap">
+          <input type="number" class="param-value" id="e-dikey-zaman" value="0.000" step="0.001" min="0.001" oninput="validatePositive('e-dikey-zaman','row-dikey-zaman')">
+          <span class="param-unit">sec.</span>
+        </div>
+      </div>
+      <div class="param-row" id="row-yatay-zaman">
+        <div class="param-label">Yatay Yapıştırma Zamanı<div class="err-msg">⚠ Değer 0'dan büyük olmalı!</div></div>
+        <div class="param-value-wrap">
+          <input type="number" class="param-value" id="e-yatay-zaman" value="0.000" step="0.001" min="0.001" oninput="validatePositive('e-yatay-zaman','row-yatay-zaman')">
+          <span class="param-unit">sec.</span>
+        </div>
+      </div>
+      <div class="param-row" id="row-film-gecikme">
+        <div class="param-label">Film Çekme Gecikme Süresi<div class="err-msg">⚠ Değer 0'dan büyük olmalı!</div></div>
+        <div class="param-value-wrap">
+          <input type="number" class="param-value" id="e-film-gecikme" value="0.000" step="0.001" min="0.001" oninput="validatePositive('e-film-gecikme','row-film-gecikme')">
+          <span class="param-unit">sec.</span>
+        </div>
+      </div>
+      <div class="param-row" id="row-bicak">
+        <div class="param-label">Bıçak Süresi<div class="err-msg">⚠ Değer 0.01 ile 0.1 arasında olmalı!</div></div>
+        <div class="param-value-wrap">
+          <input type="number" class="param-value" id="e-bicak" value="0.010" step="0.001" min="0.01" max="0.1" oninput="validateRange('e-bicak','row-bicak',0.01,0.1)">
+          <span class="param-unit">sec.</span>
+        </div>
+      </div>
+      <div class="param-row">
+        <div class="param-label">Ürün Düşme Süresi</div>
+        <div class="param-value-wrap">
+          <input type="number" class="param-value" id="e-urun-dusme" value="0.000" step="0.001" min="0">
+          <span class="param-unit">sec.</span>
+        </div>
+      </div>
+      <div class="param-row">
+        <div class="param-label">Film Çekme Hızı</div>
+        <div class="param-value-wrap">
+          <input type="number" class="param-value" id="e-film-hiz" value="0" min="0">
+          <span class="param-unit">rpm</span>
+        </div>
+      </div>
+      <div class="param-row" id="row-cene-aciklik">
+        <div class="param-label">Çene Açıklık Mesafesi<div class="err-msg">⚠ Değer -4000 ile -9500 arasında olmalı!</div></div>
+        <div class="param-value-wrap">
+          <input type="number" class="param-value" id="e-cene-aciklik" value="-4000" step="1" max="-4000" min="-9500" oninput="validateCene('e-cene-aciklik','row-cene-aciklik')">
+          <span class="param-unit">pulse</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- UZUNLUK -->
+  <div class="machine-page" id="mtab-uzunluk">
+    <div class="param-table">
+      <div class="param-row">
+        <div class="param-label">Paket Uzunluğu</div>
+        <div class="param-value-wrap">
+          <input type="number" class="param-value" id="e-paket-uzunluk" value="0.0" step="0.1" min="0">
+          <span class="param-unit">cm.</span>
+        </div>
+      </div>
+      <!-- İşaret Fotoseli (Göz) - Açık/Kapalı butonu -->
+      <div class="param-row">
+        <div class="param-label">İşaret Fotoseli (Göz)</div>
+        <div class="param-value-wrap">
+          <div class="toggle-wrap">
+            <input type="checkbox" class="toggle-inp" id="e-isaret-fotoseli">
+            <label class="toggle-lbl" for="e-isaret-fotoseli"></label>
+          </div>
+          <span class="param-unit" id="isaret-fotoseli-label" style="min-width:50px;color:var(--text-muted);">KAPALI</span>
+        </div>
+      </div>
+      <!-- İşaret Fotoseli (Göz) Konumu -->
+      <div class="param-row">
+        <div class="param-label">İşaret Fotoseli (Göz) Konumu</div>
+        <div class="param-value-wrap">
+          <input type="number" class="param-value" id="e-goz-konum" value="0.0" step="0.1" min="0">
+          <span class="param-unit">cm.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- OPSİYONLAR -->
+  <div class="machine-page" id="mtab-opsiyonlar">
+    <div class="opsiyon-grid">
+      <!-- PILE YAPMA -->
+      <div class="opsiyon-card" id="op-pile-card" onclick="openPileModal()">
+        <div class="opsiyon-card-left">
+          <div class="opsiyon-icon">🌀</div>
+          <div>
+            <div class="opsiyon-name">Pile Yapma</div>
+            <div class="opsiyon-status off" id="op-pile-status">KAPALI</div>
+          </div>
+        </div>
+        <div class="opsiyon-arrow">›</div>
+      </div>
+      <!-- YAZICI -->
+      <div class="opsiyon-card" id="op-yazici-card" onclick="openYaziciModal()">
+        <div class="opsiyon-card-left">
+          <div class="opsiyon-icon">🖨️</div>
+          <div>
+            <div class="opsiyon-name">Yazıcı</div>
+            <div class="opsiyon-status off" id="op-yazici-status">KAPALI</div>
+          </div>
+        </div>
+        <div class="opsiyon-arrow">›</div>
+      </div>
+    </div>
+  </div>
+
+  <div style="padding:12px;background:var(--bg);border-top:2px solid var(--border);">
+    <button class="btn btn-yellow btn-full" onclick="saveProfile()">💾 PROFİLİ KAYDET</button>
+    <button class="btn btn-green btn-full" onclick="loadToActive()">▶ AKTİF PROFILE YÜKLE</button>
+  </div>
+</div>
+
+<!-- ===== PILE YAPMA SUB-MODAL ===== -->
+<div class="sub-modal-bg" id="pile-modal">
+  <div class="sub-modal">
+    <div class="sub-modal-header">
+      <div class="sub-modal-title">🌀 Pile Yapma</div>
+      <button class="sub-modal-close" onclick="closePileModal()">KAPAT</button>
+    </div>
+    <!-- 1. Açık/Kapalı -->
+    <div class="sub-param-row">
+      <div class="sub-param-label">Açık / Kapalı</div>
+      <div class="sub-param-right">
+        <div class="toggle-wrap">
+          <input type="checkbox" class="toggle-inp" id="e-pile-acik" onchange="updatePileStatus()">
+          <label class="toggle-lbl" for="e-pile-acik"></label>
+        </div>
+        <span style="font-family:'Rajdhani',sans-serif;font-size:12px;font-weight:700;min-width:46px;color:var(--text-muted);" id="pile-acik-label">KAPALI</span>
+      </div>
+    </div>
+    <!-- 2. Pile Gecikme -->
+    <div class="sub-param-row">
+      <div class="sub-param-label">Pile Gecikme</div>
+      <div class="sub-param-right">
+        <input type="number" class="param-value" id="e-pile-gecikme" value="0.000" step="0.001" min="0" style="width:92px;">
+        <span class="param-unit">sec.</span>
+      </div>
+    </div>
+    <!-- 3. Pile Süresi -->
+    <div class="sub-param-row">
+      <div class="sub-param-label">Pile Süresi</div>
+      <div class="sub-param-right">
+        <input type="number" class="param-value" id="e-pile-sure" value="0.000" step="0.001" min="0" style="width:92px;">
+        <span class="param-unit">sec.</span>
+      </div>
+    </div>
+    <div style="padding:12px;">
+      <button class="btn btn-yellow btn-full" onclick="savePileModal()">KAYDET</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== YAZICI SUB-MODAL ===== -->
+<div class="sub-modal-bg" id="yazici-modal">
+  <div class="sub-modal">
+    <div class="sub-modal-header">
+      <div class="sub-modal-title">🖨️ Yazıcı</div>
+      <button class="sub-modal-close" onclick="closeYaziciModal()">KAPAT</button>
+    </div>
+    <!-- 1. Açık/Kapalı -->
+    <div class="sub-param-row">
+      <div class="sub-param-label">Açık / Kapalı</div>
+      <div class="sub-param-right">
+        <div class="toggle-wrap">
+          <input type="checkbox" class="toggle-inp" id="e-yazici-acik" onchange="updateYaziciStatus()">
+          <label class="toggle-lbl" for="e-yazici-acik"></label>
+        </div>
+        <span style="font-family:'Rajdhani',sans-serif;font-size:12px;font-weight:700;min-width:46px;color:var(--text-muted);" id="yazici-acik-label">KAPALI</span>
+      </div>
+    </div>
+    <!-- 2. Yazıcı Gecikmesi -->
+    <div class="sub-param-row">
+      <div class="sub-param-label">Yazıcı Gecikmesi</div>
+      <div class="sub-param-right">
+        <input type="number" class="param-value" id="e-yazici-gecikme" value="0.000" step="0.001" min="0" style="width:92px;">
+        <span class="param-unit">sec.</span>
+      </div>
+    </div>
+    <!-- 3. 1. Çekmede Yazma -->
+    <div class="sub-param-row">
+      <div class="sub-param-label">1. Çekmede Yazma</div>
+      <div class="sub-param-right">
+        <button class="check-btn" id="btn-cekme1" onclick="toggleCheck('btn-cekme1')">✗</button>
+      </div>
+    </div>
+    <!-- 4. 2. Çekmede Yazma -->
+    <div class="sub-param-row">
+      <div class="sub-param-label">2. Çekmede Yazma</div>
+      <div class="sub-param-right">
+        <button class="check-btn" id="btn-cekme2" onclick="toggleCheck('btn-cekme2')">✗</button>
+      </div>
+    </div>
+    <!-- 5. 3. Çekmede Yazma -->
+    <div class="sub-param-row">
+      <div class="sub-param-label">3. Çekmede Yazma</div>
+      <div class="sub-param-right">
+        <button class="check-btn" id="btn-cekme3" onclick="toggleCheck('btn-cekme3')">✗</button>
+      </div>
+    </div>
+    <div style="padding:12px;">
+      <button class="btn btn-yellow btn-full" onclick="saveYaziciModal()">KAYDET</button>
+    </div>
+  </div>
+</div>
+
+<!-- NEW PRODUCT MODAL -->
+<div class="modal-bg" id="new-product-modal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">YENİ ÜRÜN PROFİLİ</div>
+    <div class="field"><label>Ürün Adı *</label><input type="text" id="np-name" placeholder="Örn: Bisküvi 100g"></div>
+    <div class="field"><label>Ürün Kodu</label><input type="text" id="np-code" placeholder="Örn: BSK-001"></div>
+    <div class="field"><label>Gramaj (g)</label><input type="number" id="np-weight" placeholder="100"></div>
+    <button class="btn btn-blue btn-full" onclick="createProduct()">OLUŞTUR</button>
+    <button class="btn btn-ghost btn-full" onclick="closeModal()">İPTAL</button>
+  </div>
+</div>
+
+<!-- DELETE MODAL -->
+<div class="modal-bg" id="delete-modal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title" style="color:#ef5350;">⚠️ PROFİLİ SİL</div>
+    <p style="color:var(--text-dim);font-size:14px;margin-bottom:16px;" id="delete-msg"></p>
+    <button class="btn btn-red btn-full" onclick="confirmDelete()">SİL</button>
+    <button class="btn btn-ghost btn-full" onclick="closeModal()">İPTAL</button>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+let products = JSON.parse(localStorage.getItem('vffs_products') || '[]');
+let activeProfile = JSON.parse(localStorage.getItem('vffs_active') || 'null');
+let currentEditIndex = null;
+let deleteTarget = null;
+
+function save() { localStorage.setItem('vffs_products', JSON.stringify(products)); }
+
+// ── VALIDATION ──
+function validatePositive(inputId, rowId) {
+  const val = parseFloat(document.getElementById(inputId).value);
+  const row = document.getElementById(rowId);
+  if (isNaN(val) || val <= 0) { row.classList.add('has-error'); return false; }
+  row.classList.remove('has-error'); return true;
+}
+function validateRange(inputId, rowId, min, max) {
+  const val = parseFloat(document.getElementById(inputId).value);
+  const row = document.getElementById(rowId);
+  if (isNaN(val) || val < min || val > max) { row.classList.add('has-error'); return false; }
+  row.classList.remove('has-error'); return true;
+}
+function validateCene(inputId, rowId) {
+  const val = parseFloat(document.getElementById(inputId).value);
+  const row = document.getElementById(rowId);
+  if (isNaN(val) || val > -4000 || val < -9500) { row.classList.add('has-error'); return false; }
+  row.classList.remove('has-error'); return true;
+}
+function validateAll() {
+  let ok = true;
+  if (!validatePositive('e-dikey-zaman','row-dikey-zaman')) ok = false;
+  if (!validatePositive('e-yatay-zaman','row-yatay-zaman')) ok = false;
+  if (!validatePositive('e-film-gecikme','row-film-gecikme')) ok = false;
+  if (!validateRange('e-bicak','row-bicak',0.01,0.1)) ok = false;
+  if (!validateCene('e-cene-aciklik','row-cene-aciklik')) ok = false;
+  return ok;
+}
+
+// ── TOGGLE LABEL GÜNCELLE ──
+document.getElementById('e-isaret-fotoseli').addEventListener('change', function() {
+  document.getElementById('isaret-fotoseli-label').textContent = this.checked ? 'AÇIK' : 'KAPALI';
+  document.getElementById('isaret-fotoseli-label').style.color = this.checked ? 'var(--accent-cyan)' : 'var(--text-muted)';
+});
+
+// ── CHECK BUTTON (✓/✗) ──
+function toggleCheck(id) {
+  const btn = document.getElementById(id);
+  const isChecked = btn.classList.contains('checked');
+  if (isChecked) { btn.classList.remove('checked'); btn.textContent = '✗'; }
+  else { btn.classList.add('checked'); btn.textContent = '✓'; }
+}
+function isChecked(id) { return document.getElementById(id).classList.contains('checked'); }
+function setCheck(id, val) {
+  const btn = document.getElementById(id);
+  if (val) { btn.classList.add('checked'); btn.textContent = '✓'; }
+  else { btn.classList.remove('checked'); btn.textContent = '✗'; }
+}
+
+// ── PILE MODAL ──
+function openPileModal() { document.getElementById('pile-modal').classList.add('open'); }
+function closePileModal() { document.getElementById('pile-modal').classList.remove('open'); }
+function updatePileStatus() {
+  const on = document.getElementById('e-pile-acik').checked;
+  document.getElementById('pile-acik-label').textContent = on ? 'AÇIK' : 'KAPALI';
+  document.getElementById('pile-acik-label').style.color = on ? 'var(--accent-cyan)' : 'var(--text-muted)';
+  updateOpsiyonCard('op-pile-card', 'op-pile-status', on);
+}
+function savePileModal() {
+  updatePileStatus();
+  closePileModal();
+  showToast('✅ Pile ayarları kaydedildi');
+}
+
+// ── YAZICI MODAL ──
+function openYaziciModal() { document.getElementById('yazici-modal').classList.add('open'); }
+function closeYaziciModal() { document.getElementById('yazici-modal').classList.remove('open'); }
+function updateYaziciStatus() {
+  const on = document.getElementById('e-yazici-acik').checked;
+  document.getElementById('yazici-acik-label').textContent = on ? 'AÇIK' : 'KAPALI';
+  document.getElementById('yazici-acik-label').style.color = on ? 'var(--accent-cyan)' : 'var(--text-muted)';
+  updateOpsiyonCard('op-yazici-card', 'op-yazici-status', on);
+}
+function saveYaziciModal() {
+  updateYaziciStatus();
+  closeYaziciModal();
+  showToast('✅ Yazıcı ayarları kaydedildi');
+}
+
+function updateOpsiyonCard(cardId, statusId, isOn) {
+  const card = document.getElementById(cardId);
+  const status = document.getElementById(statusId);
+  if (isOn) { card.classList.add('active-op'); status.textContent = 'AÇIK'; status.className = 'opsiyon-status on'; }
+  else { card.classList.remove('active-op'); status.textContent = 'KAPALI'; status.className = 'opsiyon-status off'; }
+}
+
+// ── TABS ──
+function switchMainTab(name, el) {
+  document.querySelectorAll('[id^="maintab-"]').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('maintab-' + name).classList.add('active');
+  if (el) el.classList.add('active');
+  if (name === 'aktif') renderActive();
+}
+function showMachineTab(name, el) {
+  document.querySelectorAll('.machine-page').forEach(p => p.style.display = 'none');
+  document.querySelectorAll('.machine-tab').forEach(b => b.classList.remove('active'));
+  document.getElementById('mtab-' + name).style.display = 'block';
+  if (el) el.classList.add('active');
+}
+
+// ── PRODUCT LIST ──
+function renderProducts() {
+  const list = document.getElementById('product-list');
+  if (!products.length) {
+    list.innerHTML = `<div class="empty"><div class="ei">📦</div><div class="et">Henüz Ürün Yok</div><div class="es">Yeni ürün oluşturmak için butona tıklayın</div></div>`;
+    return;
+  }
+  list.innerHTML = products.map((p, i) => {
+    const isAct = activeProfile && activeProfile.id === p.id;
+    return `<div class="prod-item ${isAct ? 'active-prof' : ''}">
+      <div onclick="openEdit(${i})" style="flex:1;cursor:pointer;min-width:0;">
+        <div class="prod-name">${p.name}${isAct ? ' <span style="background:rgba(67,160,71,0.25);border:1px solid #43a047;border-radius:3px;padding:2px 7px;font-size:10px;color:#66bb6a;letter-spacing:1px;font-family:Rajdhani,sans-serif;vertical-align:middle;">AKTİF</span>' : ''}</div>
+        <div class="prod-meta">${p.code||'—'} · ${p.weight?p.weight+'g':'—'} · ${formatDate(p.updatedAt)}</div>
+      </div>
+      <div class="prod-actions">
+        <button class="btn btn-blue btn-sm" onclick="openEdit(${i})">✏️</button>
+        <button class="btn btn-red btn-sm" onclick="deleteProduct(${i},event)">🗑</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function formatDate(ts) {
+  if (!ts) return '—';
+  const d = new Date(ts);
+  return d.toLocaleDateString('tr-TR') + ' ' + d.toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'});
+}
+
+// ── NEW PRODUCT ──
+function openNewProduct() {
+  ['np-name','np-code','np-weight'].forEach(id => document.getElementById(id).value='');
+  document.getElementById('new-product-modal').classList.add('open');
+}
+function createProduct() {
+  const name = document.getElementById('np-name').value.trim();
+  if (!name) { showToast('⚠️ Ürün adı zorunlu!', true); return; }
+  const p = {
+    id: Date.now(), name,
+    code: document.getElementById('np-code').value.trim(),
+    weight: document.getElementById('np-weight').value,
+    settings: defaultSettings(),
+    createdAt: Date.now(), updatedAt: Date.now()
+  };
+  products.push(p); save(); closeModal(); renderProducts();
+  showToast('✅ ' + name + ' oluşturuldu!');
+}
+
+function defaultSettings() {
+  return {
+    dikeyHeat:0, onHeat:0, arkaHeat:0,
+    dikeyZaman:'0.000', yatayZaman:'0.000', filmGecikme:'0.000',
+    bicak:'0.010', urunDusme:'0.000', filmHiz:0, ceneAciklik:-4000,
+    paketUzunluk:'0.0', isaretFotoseli:false, gozKonum:'0.0',
+    pileAcik:false, pileGecikme:'0.000', pileSure:'0.000',
+    yaziciAcik:false, yaziciGecikme:'0.000',
+    cekme1:false, cekme2:false, cekme3:false
+  };
+}
+
+// ── EDIT ──
+function openEdit(i) {
+  currentEditIndex = i;
+  const p = products[i]; const s = p.settings || defaultSettings();
+  document.getElementById('edit-title').textContent = p.name.toUpperCase();
+  // Sıcaklıklar
+  document.getElementById('e-dikey-heat').value = s.dikeyHeat ?? 0;
+  document.getElementById('e-on-heat').value = s.onHeat ?? 0;
+  document.getElementById('e-arka-heat').value = s.arkaHeat ?? 0;
+  // Ayarlar
+  document.getElementById('e-dikey-zaman').value = s.dikeyZaman ?? '0.000';
+  document.getElementById('e-yatay-zaman').value = s.yatayZaman ?? '0.000';
+  document.getElementById('e-film-gecikme').value = s.filmGecikme ?? '0.000';
+  document.getElementById('e-bicak').value = s.bicak ?? '0.010';
+  document.getElementById('e-urun-dusme').value = s.urunDusme ?? '0.000';
+  document.getElementById('e-film-hiz').value = s.filmHiz ?? 0;
+  document.getElementById('e-cene-aciklik').value = s.ceneAciklik ?? -4000;
+  // Uzunluk
+  document.getElementById('e-paket-uzunluk').value = s.paketUzunluk ?? '0.0';
+  document.getElementById('e-isaret-fotoseli').checked = s.isaretFotoseli ?? false;
+  document.getElementById('isaret-fotoseli-label').textContent = s.isaretFotoseli ? 'AÇIK' : 'KAPALI';
+  document.getElementById('isaret-fotoseli-label').style.color = s.isaretFotoseli ? 'var(--accent-cyan)' : 'var(--text-muted)';
+  document.getElementById('e-goz-konum').value = s.gozKonum ?? '0.0';
+  // Opsiyonlar - Pile
+  document.getElementById('e-pile-acik').checked = s.pileAcik ?? false;
+  document.getElementById('pile-acik-label').textContent = s.pileAcik ? 'AÇIK' : 'KAPALI';
+  document.getElementById('pile-acik-label').style.color = s.pileAcik ? 'var(--accent-cyan)' : 'var(--text-muted)';
+  document.getElementById('e-pile-gecikme').value = s.pileGecikme ?? '0.000';
+  document.getElementById('e-pile-sure').value = s.pileSure ?? '0.000';
+  updateOpsiyonCard('op-pile-card', 'op-pile-status', s.pileAcik ?? false);
+  // Opsiyonlar - Yazıcı
+  document.getElementById('e-yazici-acik').checked = s.yaziciAcik ?? false;
+  document.getElementById('yazici-acik-label').textContent = s.yaziciAcik ? 'AÇIK' : 'KAPALI';
+  document.getElementById('yazici-acik-label').style.color = s.yaziciAcik ? 'var(--accent-cyan)' : 'var(--text-muted)';
+  document.getElementById('e-yazici-gecikme').value = s.yaziciGecikme ?? '0.000';
+  setCheck('btn-cekme1', s.cekme1 ?? false);
+  setCheck('btn-cekme2', s.cekme2 ?? false);
+  setCheck('btn-cekme3', s.cekme3 ?? false);
+  updateOpsiyonCard('op-yazici-card', 'op-yazici-status', s.yaziciAcik ?? false);
+
+  ['row-dikey-zaman','row-yatay-zaman','row-film-gecikme','row-bicak','row-cene-aciklik'].forEach(id => document.getElementById(id).classList.remove('has-error'));
+
+  document.querySelectorAll('[id^="maintab-"]').forEach(p => p.classList.remove('active'));
+  document.getElementById('maintab-edit').classList.add('active');
+  showMachineTab('sicakliklar', document.querySelector('.machine-tab'));
+}
+
+function closeEdit() {
+  document.querySelectorAll('[id^="maintab-"]').forEach(p => p.classList.remove('active'));
+  document.getElementById('maintab-products').classList.add('active');
+  currentEditIndex = null;
+}
+
+function readFormSettings() {
+  return {
+    dikeyHeat: parseFloat(document.getElementById('e-dikey-heat').value) || 0,
+    onHeat: parseFloat(document.getElementById('e-on-heat').value) || 0,
+    arkaHeat: parseFloat(document.getElementById('e-arka-heat').value) || 0,
+    dikeyZaman: document.getElementById('e-dikey-zaman').value,
+    yatayZaman: document.getElementById('e-yatay-zaman').value,
+    filmGecikme: document.getElementById('e-film-gecikme').value,
+    bicak: document.getElementById('e-bicak').value,
+    urunDusme: document.getElementById('e-urun-dusme').value,
+    filmHiz: parseFloat(document.getElementById('e-film-hiz').value) || 0,
+    ceneAciklik: parseFloat(document.getElementById('e-cene-aciklik').value) || -4000,
+    paketUzunluk: document.getElementById('e-paket-uzunluk').value,
+    isaretFotoseli: document.getElementById('e-isaret-fotoseli').checked,
+    gozKonum: document.getElementById('e-goz-konum').value,
+    pileAcik: document.getElementById('e-pile-acik').checked,
+    pileGecikme: document.getElementById('e-pile-gecikme').value,
+    pileSure: document.getElementById('e-pile-sure').value,
+    yaziciAcik: document.getElementById('e-yazici-acik').checked,
+    yaziciGecikme: document.getElementById('e-yazici-gecikme').value,
+    cekme1: isChecked('btn-cekme1'),
+    cekme2: isChecked('btn-cekme2'),
+    cekme3: isChecked('btn-cekme3'),
+  };
+}
+
+function saveProfile() {
+  if (currentEditIndex === null) return;
+  if (!validateAll()) { showToast('⚠️ Hatalı değerleri düzeltin!', true); return; }
+  products[currentEditIndex].settings = readFormSettings();
+  products[currentEditIndex].updatedAt = Date.now();
+  if (activeProfile && activeProfile.id === products[currentEditIndex].id) {
+    activeProfile = JSON.parse(JSON.stringify(products[currentEditIndex]));
+    localStorage.setItem('vffs_active', JSON.stringify(activeProfile));
+  }
+  save(); renderProducts(); showToast('💾 Profil kaydedildi!');
+}
+
+function loadToActive() {
+  if (currentEditIndex === null) return;
+  if (!validateAll()) { showToast('⚠️ Hatalı değerleri düzeltin!', true); return; }
+  products[currentEditIndex].settings = readFormSettings();
+  products[currentEditIndex].updatedAt = Date.now();
+  activeProfile = JSON.parse(JSON.stringify(products[currentEditIndex]));
+  activeProfile.loadedAt = Date.now();
+  localStorage.setItem('vffs_active', JSON.stringify(activeProfile));
+  save(); renderProducts(); showToast('▶ Aktif profile yüklendi!');
+}
+
+// ── ACTIVE PROFILE ──
+function renderActive() {
+  const empty = document.getElementById('aktif-empty');
+  const content = document.getElementById('aktif-content');
+  if (!activeProfile) { empty.style.display='block'; content.style.display='none'; return; }
+  empty.style.display='none'; content.style.display='block';
+  const s = activeProfile.settings || defaultSettings();
+  document.getElementById('aktif-name-display').textContent = activeProfile.name;
+  document.getElementById('aktif-date-display').textContent = 'Yüklendi: ' + formatDate(activeProfile.loadedAt||activeProfile.updatedAt);
+  document.getElementById('av-dikey-heat').textContent = s.dikeyHeat ?? 0;
+  document.getElementById('av-on-heat').textContent = s.onHeat ?? 0;
+  document.getElementById('av-arka-heat').textContent = s.arkaHeat ?? 0;
+  document.getElementById('av-dikey-zaman').textContent = s.dikeyZaman || '0.000';
+  document.getElementById('av-yatay-zaman').textContent = s.yatayZaman || '0.000';
+  document.getElementById('av-film-gecikme').textContent = s.filmGecikme || '0.000';
+  document.getElementById('av-bicak').textContent = s.bicak || '0.010';
+  document.getElementById('av-urun-dusme').textContent = s.urunDusme || '0.000';
+  document.getElementById('av-film-hiz').textContent = s.filmHiz ?? 0;
+  document.getElementById('av-cene-aciklik').textContent = s.ceneAciklik ?? -4000;
+  document.getElementById('av-paket-uzunluk').textContent = s.paketUzunluk || '0.0';
+  const fotEl = document.getElementById('av-isaret-fotoseli');
+  fotEl.textContent = s.isaretFotoseli ? 'AÇIK' : 'KAPALI';
+  fotEl.className = 'a-val ' + (s.isaretFotoseli ? 'on' : 'off');
+  document.getElementById('av-goz-konum').textContent = s.gozKonum || '0.0';
+  const pileEl = document.getElementById('av-pile-durum');
+  pileEl.textContent = s.pileAcik ? 'AÇIK' : 'KAPALI';
+  pileEl.className = 'a-val ' + (s.pileAcik ? 'on' : 'off');
+  document.getElementById('av-pile-gecikme').textContent = s.pileGecikme || '0.000';
+  document.getElementById('av-pile-sure').textContent = s.pileSure || '0.000';
+  const yazEl = document.getElementById('av-yazici-durum');
+  yazEl.textContent = s.yaziciAcik ? 'AÇIK' : 'KAPALI';
+  yazEl.className = 'a-val ' + (s.yaziciAcik ? 'on' : 'off');
+  document.getElementById('av-yazici-gecikme').textContent = s.yaziciGecikme || '0.000';
+  document.getElementById('av-cekme1').textContent = s.cekme1 ? '✓' : '✗';
+  document.getElementById('av-cekme1').className = 'a-val ' + (s.cekme1 ? 'on' : 'off');
+  document.getElementById('av-cekme2').textContent = s.cekme2 ? '✓' : '✗';
+  document.getElementById('av-cekme2').className = 'a-val ' + (s.cekme2 ? 'on' : 'off');
+  document.getElementById('av-cekme3').textContent = s.cekme3 ? '✓' : '✗';
+  document.getElementById('av-cekme3').className = 'a-val ' + (s.cekme3 ? 'on' : 'off');
+  document.getElementById('av-last-update').textContent = formatDate(activeProfile.updatedAt);
+}
+
+// ── DELETE ──
+function deleteProduct(i, e) {
+  e.stopPropagation(); deleteTarget = i;
+  document.getElementById('delete-msg').textContent = `"${products[i].name}" profili kalıcı olarak silinecek. Emin misiniz?`;
+  document.getElementById('delete-modal').classList.add('open');
+}
+function confirmDelete() {
+  if (deleteTarget === null) return;
+  if (activeProfile && activeProfile.id === products[deleteTarget].id) {
+    activeProfile = null; localStorage.removeItem('vffs_active');
+  }
+  products.splice(deleteTarget, 1); deleteTarget = null;
+  save(); closeModal(); renderProducts(); showToast('🗑 Profil silindi');
+}
+
+// ── MODAL / TOAST ──
+function closeModal() { document.querySelectorAll('.modal-bg').forEach(m => m.classList.remove('open')); }
+function showToast(msg, isError = false) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = isError ? 'error' : '';
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+renderProducts();
+</script>
+</body>
+</html>
